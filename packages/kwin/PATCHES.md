@@ -10,3 +10,5 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
   source: armada
 - `patches/0003-drmlease-offer-disabled-outputs.patch`
   source: armada
+- `patches/0004-drm-reset-offload-transform-in-test-pipelines.patch`
+  source: armada

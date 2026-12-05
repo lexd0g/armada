@@ -1,0 +1,11 @@
+diff --git a/src/backends/drm/drm_gpu.cpp b/src/backends/drm/drm_gpu.cpp
+--- a/src/backends/drm/drm_gpu.cpp
++++ b/src/backends/drm/drm_gpu.cpp
+@@ -528,6 +528,7 @@ std::expected<void, OutputError> DrmGpu::testPipelines()
+             if (layer->type() == OutputLayerType::Primary) {
+                 layer->setTargetRect(Rect(QPoint(0, 0), pipeline->mode()->size()));
+                 layer->setSourceRect(Rect(QPoint(0, 0), pipeline->mode()->size()));
++                layer->setOffloadTransform(OutputTransform::Kind::Normal);
+                 layer->setEnabled(true);
+                 // ensure we have suitable buffers for the test
+                 if (!layer->preparePresentationTest()) {
