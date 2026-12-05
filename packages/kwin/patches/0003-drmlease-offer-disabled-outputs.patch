@@ -1,0 +1,110 @@
+diff --git a/src/backends/drm/drm_backend.cpp b/src/backends/drm/drm_backend.cpp
+index 896c260..6c3ef14 100644
+--- a/src/backends/drm/drm_backend.cpp
++++ b/src/backends/drm/drm_backend.cpp
+@@ -376,6 +376,9 @@ std::expected<void, OutputError> DrmBackend::applyOutputChanges(const OutputConf
+                 continue;
+             }
+             if (const auto changeset = config.constChangeSet(output)) {
++                if (changeset->enabled.value_or(output->isEnabled()) && output->lease()) {
++                    Q_EMIT output->lease()->revokeRequested();
++                }
+                 output->queueChanges(changeset);
+                 if (changeset->enabled.value_or(output->isEnabled())) {
+                     toBeEnabled << output;
+diff --git a/src/wayland/drmlease_v1.cpp b/src/wayland/drmlease_v1.cpp
+index 1842377..b92ac3d 100644
+--- a/src/wayland/drmlease_v1.cpp
++++ b/src/wayland/drmlease_v1.cpp
+@@ -83,18 +83,58 @@ DrmLeaseDeviceV1Interface::~DrmLeaseDeviceV1Interface()
+     }
+ }
+ 
++static bool isLeasable(const DrmOutput *output)
++{
++    return output->isNonDesktop() || !output->isEnabled();
++}
++
+ void DrmLeaseDeviceV1Interface::addOutput(BackendOutput *output)
+ {
+     DrmOutput *drmOutput = qobject_cast<DrmOutput *>(output);
+-    if (!drmOutput || !drmOutput->isNonDesktop()) {
++    if (!drmOutput) {
+         return;
+     }
+     m_connectors[drmOutput] = std::make_unique<DrmLeaseConnectorV1Interface>(this, drmOutput);
+-    offerConnector(m_connectors[drmOutput].get());
++    connect(drmOutput, &BackendOutput::enabledChanged, this, [this, drmOutput]() {
++        updateOutput(drmOutput);
++    });
++    if (isLeasable(drmOutput)) {
++        offerConnector(m_connectors[drmOutput].get());
++    } else {
++        m_connectors[drmOutput]->withdraw();
++    }
++}
++
++void DrmLeaseDeviceV1Interface::updateOutput(DrmOutput *drmOutput)
++{
++    DrmLeaseConnectorV1Interface *connector = connectorForOutput(drmOutput);
++    if (!connector) {
++        return;
++    }
++    if (isLeasable(drmOutput)) {
++        if (connector->withdrawn() && drmOutput->connector()->isConnected() && !isLeased(connector)) {
++            offerConnector(connector);
++            done();
++        }
++    } else {
++        connector->withdraw();
++        for (DrmLeaseV1Interface *lease : std::as_const(m_leases)) {
++            if (lease->isGranted() && lease->hasConnector(connector)) {
++                lease->revoke();
++            }
++        }
++        for (DrmLeaseRequestV1Interface *leaseRequest : std::as_const(m_leaseRequests)) {
++            if (leaseRequest->connectors().contains(connector)) {
++                leaseRequest->invalidate();
++            }
++        }
++        done();
++    }
+ }
+ 
+ void DrmLeaseDeviceV1Interface::removeOutput(BackendOutput *output)
+ {
++    disconnect(output, nullptr, this, nullptr);
+     const auto it = m_connectors.find(output);
+     if (it != m_connectors.end()) {
+         DrmLeaseConnectorV1Interface *connector = it->second.get();
+@@ -152,6 +192,10 @@ void DrmLeaseDeviceV1Interface::addLease(DrmLeaseV1Interface *lease)
+ void DrmLeaseDeviceV1Interface::removeLease(DrmLeaseV1Interface *lease)
+ {
+     m_leases.removeOne(lease);
++    if (!isGlobalRemoved()) {
++        offerAvailableConnectors();
++        done();
++    }
+ }
+ 
+ DrmGpu *DrmLeaseDeviceV1Interface::gpu() const
+@@ -189,6 +233,7 @@ void DrmLeaseDeviceV1Interface::offerAvailableConnectors()
+ {
+     for (const auto &[output, connector] : m_connectors) {
+         if (connector->withdrawn()
++            && isLeasable(connector->output())
+             && connector->output()->connector()->isConnected()
+             && !isLeased(connector.get())) {
+             offerConnector(connector.get());
+diff --git a/src/wayland/drmlease_v1_p.h b/src/wayland/drmlease_v1_p.h
+index 43162d2..44adda5 100644
+--- a/src/wayland/drmlease_v1_p.h
++++ b/src/wayland/drmlease_v1_p.h
+@@ -35,6 +35,7 @@ public:
+ 
+     void addOutput(BackendOutput *output);
+     void removeOutput(BackendOutput *output);
++    void updateOutput(DrmOutput *output);
+     void done();
+     void remove();
+     void addLeaseRequest(DrmLeaseRequestV1Interface *leaseRequest);
