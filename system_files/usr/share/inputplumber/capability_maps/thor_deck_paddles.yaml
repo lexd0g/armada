@@ -1,0 +1,117 @@
+version: 2
+kind: CapabilityMap
+name: Thor Deck Paddles
+id: thor_deck_paddles
+
+mapping:
+  - name: L4 (LeftPaddle1)
+    source_events:
+      - evdev:
+          event_type: KEY
+          event_code: BTN_TRIGGER_HAPPY1
+          value_type: button
+    target_event:
+      gamepad:
+        button: LeftPaddle1
+
+  - name: L5 (LeftPaddle2)
+    source_events:
+      - evdev:
+          event_type: KEY
+          event_code: BTN_TRIGGER_HAPPY2
+          value_type: button
+    target_event:
+      gamepad:
+        button: LeftPaddle2
+
+  - name: R4 (RightPaddle1)
+    source_events:
+      - evdev:
+          event_type: KEY
+          event_code: BTN_TRIGGER_HAPPY3
+          value_type: button
+    target_event:
+      gamepad:
+        button: RightPaddle1
+
+  - name: R5 (RightPaddle2)
+    source_events:
+      - evdev:
+          event_type: KEY
+          event_code: BTN_TRIGGER_HAPPY4
+          value_type: button
+    target_event:
+      gamepad:
+        button: RightPaddle2
+
+  - name: Left Trackpad Touch
+    source_events:
+      - evdev:
+          event_type: KEY
+          event_code: BTN_TRIGGER_HAPPY5
+          value_type: button
+    target_event:
+      touchpad:
+        name: LeftPad
+        touch:
+          button: Touch
+
+  - name: Left Trackpad Press
+    source_events:
+      - evdev:
+          event_type: KEY
+          event_code: BTN_TRIGGER_HAPPY6
+          value_type: button
+    target_event:
+      touchpad:
+        name: LeftPad
+        touch:
+          button: Press
+
+  - name: Right Trackpad Touch
+    source_events:
+      - evdev:
+          event_type: KEY
+          event_code: BTN_TRIGGER_HAPPY7
+          value_type: button
+    target_event:
+      touchpad:
+        name: RightPad
+        touch:
+          button: Touch
+
+  - name: Right Trackpad Press
+    source_events:
+      - evdev:
+          event_type: KEY
+          event_code: BTN_TRIGGER_HAPPY8
+          value_type: button
+    target_event:
+      touchpad:
+        name: RightPad
+        touch:
+          button: Press
+
+  - name: Left Trackpad Force
+    source_events:
+      - evdev:
+          event_type: ABS
+          event_code: ABS_GAS
+          value_type: trigger
+    target_event:
+      gamepad:
+        trigger:
+          name: LeftTouchpadForce
+
+  - name: Right Trackpad Force
+    source_events:
+      - evdev:
+          event_type: ABS
+          event_code: ABS_BRAKE
+          value_type: trigger
+    target_event:
+      gamepad:
+        trigger:
+          name: RightTouchpadForce
+
+filtered_events: []

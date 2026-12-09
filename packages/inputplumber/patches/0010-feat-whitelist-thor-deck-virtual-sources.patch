@@ -1,0 +1,27 @@
+From: armada <armada@localhost>
+Subject: [PATCH] feat: whitelist thor-keyboard virtual Steam Deck sources
+
+Allow thor-keyboard's virtual uinput trackpad and back-paddle devices
+("Thor Deck LeftPad", "Thor Deck RightPad", "Thor Deck Paddles") to be
+attached as source devices on AYN Thor's CompositeDevice0 so they feed
+directly into the emulated Steam Deck (deck-uhid) controller.
+---
+ src/input/manager.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/input/manager.rs b/src/input/manager.rs
+index d16f5ba..0000000 100644
+--- a/src/input/manager.rs
++++ b/src/input/manager.rs
+@@ -63,6 +63,9 @@ const VIRT_DEVICE_WHITELIST: &[&str] = &[
+     "Sunshine gamepad (virtual) motion sensors",
+     "Sunshine Nintendo (virtual) pad",
+     "MSI WMI hotkeys",
++    "Thor Deck LeftPad",
++    "Thor Deck RightPad",
++    "Thor Deck Paddles",
+ ];
+ 
+ #[derive(Error, Debug)]
+-- 
+2.47.0

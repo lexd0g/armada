@@ -1,0 +1,77 @@
+# Installed by thor-keyboard: extends AYN Thor CompositeDevice with virtual Steam Deck
+# trackpads and L4/L5/R4/R5 paddles when thor-keyboard's Deck mode is active.
+version: 1
+kind: CompositeDevice
+name: AYN Thor
+
+options:
+  auto_manage: true
+
+matches:
+  - udev:
+      sys_path: /sys/firmware/devicetree/base
+      attributes:
+        - name: compatible
+          value: ayn,thor
+
+source_devices:
+  - group: gamepad
+    capability_map_id: ayn2
+    evdev:
+      name: AYN Odin2 Gamepad
+      phys_path: rsinput-gamepad/input0
+      handler: event*
+      vendor_id: "2020"
+      product_id: "3001"
+
+  - group: gamepad
+    capability_map_id: ayn2
+    evdev:
+      name: gpio-keys-ayn
+      phys_path: gpio-keys/input0
+      handler: event*
+
+  - group: imu
+    fastrpc:
+      name: fastrpc-adsp
+    config:
+      imu:
+        # SH5001 orientation
+        mount_matrix:
+          x: [0, -1, 0]
+          y: [0, 0, 1]
+          z: [-1, 0, 0]
+        gyro_auto_calibration: true
+
+  - group: gamepad
+    capability_map_id: thor_deck_paddles
+    evdev:
+      name: Thor Deck Paddles
+      handler: event*
+
+  - group: touchscreen
+    capability_map_id: thor_deck_leftpad
+    evdev:
+      name: Thor Deck LeftPad
+      handler: event*
+    config:
+      touchscreen:
+        orientation: normal
+        width: 1000
+        height: 1000
+        override_source_size: true
+
+  - group: touchscreen
+    capability_map_id: thor_deck_rightpad
+    evdev:
+      name: Thor Deck RightPad
+      handler: event*
+    config:
+      touchscreen:
+        orientation: normal
+        width: 1000
+        height: 1000
+        override_source_size: true
+
+target_devices:
+  - xbox-elite
