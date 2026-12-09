@@ -12,3 +12,74 @@ index 4057acd..e291305 100644
  ];
  
  #[derive(Error, Debug)]
+diff --git a/src/input/source/evdev/touchscreen.rs b/src/input/source/evdev/touchscreen.rs
+index ae8d8b5..df6ee5a 100644
+--- a/src/input/source/evdev/touchscreen.rs
++++ b/src/input/source/evdev/touchscreen.rs
+@@ -11,7 +11,7 @@ use nix::fcntl::{FcntlArg, OFlag};
+ 
+ use crate::config::capability_map::CapabilityMapConfigV2;
+ use crate::config::TouchscreenConfig;
+-use crate::input::capability::Touch;
++use crate::input::capability::{Touch, Touchpad};
+ use crate::input::event::evdev::translator::EventTranslator;
+ use crate::input::event::value::InputValue;
+ use crate::{
+@@ -93,8 +93,8 @@ impl TouchState {
+     }
+ 
+     /// Convert the touch into an InputPlumber event with the given touch index
+-    fn to_native_event(&self, idx: u8) -> NativeEvent {
+-        NativeEvent::new(Capability::Touchscreen(Touch::Motion), self.to_value(idx))
++    fn to_native_event(&self, idx: u8, cap: Capability) -> NativeEvent {
++        NativeEvent::new(cap, self.to_value(idx))
+     }
+ }
+ 
+@@ -108,6 +108,7 @@ pub struct TouchscreenEventDevice {
+     touch_state: [TouchState; 10], // NOTE: Max of 10 touch inputs
+     dirty_states: HashSet<usize>,
+     last_touch_idx: usize,
++    motion_cap: Capability,
+ }
+ 
+ impl TouchscreenEventDevice {
+@@ -182,6 +183,12 @@ impl TouchscreenEventDevice {
+             };
+         log::debug!("Configured touchscreen orientation: {orientation:?}");
+ 
++        let motion_cap = match device.name().unwrap_or_default() {
++            "Thor Deck LeftPad" => Capability::Touchpad(Touchpad::LeftPad(Touch::Motion)),
++            "Thor Deck RightPad" => Capability::Touchpad(Touchpad::RightPad(Touch::Motion)),
++            _ => Capability::Touchscreen(Touch::Motion),
++        };
++
+         // Create an event translator if a capability map was given
+         let translator = capability_map.map(|map| EventTranslator::new(&map, axes_info.clone()));
+ 
+@@ -193,6 +200,7 @@ impl TouchscreenEventDevice {
+             touch_state: Default::default(),
+             dirty_states: HashSet::with_capacity(10),
+             last_touch_idx: 0,
++            motion_cap,
+         })
+     }
+ 
+@@ -217,7 +225,7 @@ impl TouchscreenEventDevice {
+ 
+                     // Rotate values based on config
+                     let rotated_touch = touch.rotate(self.orientation);
+-                    let event = rotated_touch.to_native_event(idx as u8);
++                    let event = rotated_touch.to_native_event(idx as u8, self.motion_cap.clone());
+                     events.push(event);
+                 }
+ 
+@@ -377,7 +385,7 @@ impl SourceInputDevice for TouchscreenEventDevice {
+ 
+     /// Returns the possible input events this device is capable of emitting
+     fn get_capabilities(&self) -> Result<Vec<Capability>, InputError> {
+-        Ok(vec![Capability::Touchscreen(Touch::Motion)])
++        Ok(vec![self.motion_cap.clone()])
+     }
+ }
+ 

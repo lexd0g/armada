@@ -50,7 +50,6 @@ source_devices:
       handler: event*
 
   - group: touchscreen
-    capability_map_id: thor_deck_leftpad
     evdev:
       name: Thor Deck LeftPad
       handler: event*
@@ -62,7 +61,6 @@ source_devices:
         override_source_size: true
 
   - group: touchscreen
-    capability_map_id: thor_deck_rightpad
     evdev:
       name: Thor Deck RightPad
       handler: event*
