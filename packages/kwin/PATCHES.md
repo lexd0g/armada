@@ -8,7 +8,9 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
   source: armada
 - `patches/0002-x11-windowed-select-touch-events.patch`
   source: armada
-- `patches/0003-drmlease-offer-disabled-outputs.patch`
+- `patches/0003-Match-internal-brightness-devices-to-outputs-by-conn.patch`
   source: armada
-- `patches/0004-drm-reset-offload-transform-in-test-pipelines.patch`
+- `patches/0004-backends-drm-reset-the-offload-transform-for-output-.patch`
+  source: armada
+- `patches/0005-drmlease-offer-disabled-outputs.patch`
   source: armada
