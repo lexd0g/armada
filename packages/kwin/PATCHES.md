@@ -22,6 +22,7 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
   source: armada
 - `patches/0009-scene-composite-the-scene-when-only-the-cursor-is-vi.patch`
   source: armada
-
-- `patches/0010-drmlease-offer-disabled-outputs.patch`
+- `patches/0010-backends-drm-test-color-offloading-with-all-pipeline.patch`
+  source: https://invent.kde.org/plasma/kwin/-/commit/7a19ba3b435c7c08cae82d163acb8422005c7021.patch
+- `patches/0011-drmlease-offer-disabled-outputs.patch`
   source: armada
